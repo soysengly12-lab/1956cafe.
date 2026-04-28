@@ -1,0 +1,503 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>1956 cafe☕</title>
+<style>
+  body {
+    margin: 0;
+    font-family: Arial, sans-serif;
+    background: #251f17fd;
+    color: #876c6c;
+  }
+  nav {
+    background: #2c261a;
+    color: white;
+    padding: 15px 30px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    position: sticky;
+    top: 0;
+    z-index: 100;
+  }
+  nav b {
+    font-size: 22px;
+  }
+  nav button {
+    background: none;
+    border: 1px solid white;
+    color: white;
+    padding: 7px 16px;
+    border-radius: 25px;
+    margin-left: 8px;
+    font-weight: 600;
+    cursor: pointer;
+    position: relative;
+  }
+  #cartBadge {
+    background: red;
+    color: white;
+    padding: 2px 8px;
+    border-radius: 12px;
+    font-size: 12px;
+    position: absolute;
+    top: -5px;
+    right: -10px;
+    display: none;
+  }
+  .hero {
+    text-align: center;
+    padding: 80px 20px;
+    background: url('https://images.unsplash.com/photo-1495474472287-4d71bcdd2085') no-repeat center;
+    background-size: cover;
+    color: white;
+}
+  .hero h1, .hero p {
+    text-shadow: 1px 1px 3px rgba(213, 198, 198, 0.7);
+  }
+  .menu {
+    padding: 50px 20px;
+    text-align: center;
+  }
+  .cards {
+    max-width: 1100px;
+    margin: auto;
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+    gap: 25px;
+  }
+  .card {
+    background: white;
+    border-radius: 22px;
+    box-shadow: 0 15px 35px rgba(0,0,0,0.15);
+    overflow: hidden;
+    transition: transform 0.3s ease;
+  }
+  .card:hover {
+    transform: translateY(-10px);
+  }
+  .card img {
+    width: 100%;
+    height: 170px;
+    object-fit: cover;
+  }
+  .card h3 {
+    margin: 15px 0 5px;
+  }
+  .card p {
+    margin: 0;
+    color: #6f4e37;
+    font-weight: 600;
+  }
+  .card button {
+    width: 80%;
+    margin: 15px auto 20px;
+    padding: 12px;
+    background: #56483e;
+    border: none;
+    color: white;
+    border-radius: 30px;
+    cursor: pointer;
+    font-weight: 600;
+    display: block;
+    transition: background 0.3s ease;
+  }
+  .card button:hover {
+    background: #7a6653;
+  }
+  .modal {
+    display: none;
+    position: fixed;
+    inset: 0;
+    background: rgba(0,0,0,0.65);
+    justify-content: center;
+    align-items: center;
+    z-index: 100;
+  }
+  .modal-box {
+    background: white;
+    width: 380px;
+    max-height: 85vh;
+    overflow-y: auto;
+    padding: 30px;
+    border-radius: 22px;
+    text-align: center;
+    animation: pop 0.3s ease forwards;
+    position: relative;
+  }
+  @keyframes pop {
+    from {
+      transform: scale(0.9);
+      opacity: 0;
+    }
+    to {
+      transform: scale(1);
+      opacity: 1;
+    }
+  }
+  .notice {
+    background: #f4e1d2;
+    color: #6f4e37;
+    padding: 10px;
+    border-radius: 12px;
+    margin-bottom: 12px;
+    font-weight: 600;
+    display: none;
+  }
+  .cart-item {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin: 10px 0;
+    border-bottom: 1px solid #eee;
+    padding-bottom: 8px;
+  }
+  .cart-item button {
+    width: 26px;
+    height: 26px;
+    border: none;
+    border-radius: 50%;
+    background: #6f4e37;
+    color: white;
+    font-weight: bold;
+    cursor: pointer;
+    transition: background 0.3s ease;
+  }
+  .cart-item button:hover {
+    background: #895d36;
+  }
+  input {
+    width: 100%;
+    padding: 12px;
+    margin: 10px 0;
+    border-radius: 12px;
+    border: 1px solid #ccc;
+    font-size: 15px;
+    outline: none;
+    transition: border-color 0.3s ease;
+  }
+  input:focus {
+    border-color: #6f4e37;
+  }
+  .primary {
+    width: 100%;
+    padding: 12px;
+    background: #6f4e37;
+    color: white;
+    border: none;
+    border-radius: 30px;
+    cursor: pointer;
+    font-weight: 600;
+    transition: background 0.3s ease;
+    user-select: none;
+  }
+  .primary:hover {
+    background: #553a23;
+  }
+  @media(max-width: 600px) {
+    .hero h1 {
+      font-size: 34px;
+    }
+    .modal-box {
+      width: 90%;
+    }
+  }
+</style>
+</head>
+<body>
+
+<nav>
+  <b>1956 cafe☕</b>
+  <div>
+    <button id="accountBtn" onclick="openLogin()">Account</button>
+    <button onclick="openCart()">Cart <span id="cartBadge">0</span></button>
+    <button onclick="openHistory()">History</button>
+  </div>
+</nav>
+
+<section class="hero">
+  <h1>Premium Coffee Experience</h1>
+  <p>Order • Pay • Enjoy</p>
+</section>
+
+<section class="menu">
+  <h2>Our Menu</h2>
+  <div class="cards" id="menu"></div>
+</section>
+
+<!-- Login Modal -->
+<div class="modal" id="loginModal">
+  <div class="modal-box">
+    <h2>Welcome ☕</h2>
+    <div class="notice" id="loginNotice"></div>
+    <input id="usernameInput" placeholder="Enter your name" />
+    <input type="password" placeholder="Password " />
+    <button class="primary" onclick="login()">Continue</button>
+  </div>
+</div>
+
+<!-- Cart Modal -->
+<div class="modal" id="cartModal">
+  <div class="modal-box">
+    <h2>Your Cart</h2>
+    <div class="notice" id="cartNotice"></div>
+    <div id="cartItemsContainer"></div>
+    <h3>Total: $<span id="cartTotal">0.00</span></h3>
+    <button class="primary" onclick="pay()">Pay Now</button>
+  </div>
+</div>
+
+<!-- History Modal -->
+<div class="modal" id="historyModal">
+  <div class="modal-box">
+    <h2>Order History</h2>
+    <div id="historyList"></div>
+  </div>
+</div>
+
+<script>
+  // Variables to store user info, cart items, and order history
+  let user = '';
+  let cart = [];
+  let orders = [];
+
+  // Coffee menu data
+  const menuData = [
+    { name: 'Espresso', price: 2, img: 'https://69f07578472df9f151fb8a71.imgix.net/OIP.jpg?auto=format&fit=fill&w=640' },
+    { name: 'Cappuccino', price: 2, img: 'https://www.allrecipes.com/thmb/N5euSMjqobBYBXuaFPTbqMXy4f8=/1500x0/filters:no_upscale():max_bytes(150000):strip_icc():format(webp)/8624835-how-to-make-a-cappuccino-beauty-4x3-0301-13d55eaad60b42058f24369c292d4ccb.jpg' },
+    { name: 'Latte', price: 1.5, img: 'https://69f07578472df9f151fb8a71.imgix.net/images.jpg?auto=format&fit=fill&w=640' },
+    { name: 'Mocha Latte', price: 1.75, img: 'https://69f07578472df9f151fb8a71.imgix.net/download%20(1).jpg?auto=format&fit=fill&w=640' },
+    { name: 'Americano', price: 1.25, img: 'https://69f07578472df9f151fb8a71.imgix.net/images%20(1).jpg?auto=format&fit=fill&w=640' },
+    { name: 'Ice Espresso', price: 1.25, img: 'https://130530601.cdn6.editmysite.com/uploads/1/3/0/5/130530601/GG2WP37W7QF535SQWOZD6EJ2.jpeg' },
+    { name: 'Ice Cappuccino', price: 2.5, img: 'https://69f07578472df9f151fb8a71.imgix.net/download%20(2).jpg?auto=format&fit=fill&w=640' },
+    { name: 'Ice Latte', price: 1.5, img: 'https://69f07578472df9f151fb8a71.imgix.net/download.jpg?auto=format&fit=fill&w=640' },
+    { name: 'Ice Mocha Latte', price: 1.75, img: 'https://coffeecopycat.com/wp-content/uploads/2023/09/IcedMochaLatte3-1200x1600-1.jpg'},
+    { name: 'Ice Americano', price: 1, img: 'https://images.ctfassets.net/v601h1fyjgba/1vlXSpBbgUo9yLzh71tnOT/a1afdbe54a383d064576b5e628035f04/Iced_Americano.jpg' },
+  ];
+  // Display menu items on the page
+  const menuElement = document.getElementById('menu');
+  menuData.forEach(item => {
+    const card = document.createElement('div');
+    card.className = 'card';
+    card.innerHTML = `
+      <img src="${item.img}" alt="${item.name}" />
+      <h3>${item.name}</h3>
+      <p>$${item.price.toFixed(2)}</p>
+      <button>Add to Cart</button>
+    `;
+    card.querySelector('button').addEventListener('click', () => addToCart(item));
+    menuElement.appendChild(card);
+  });
+
+  // Add item to cart
+  function addToCart(item) {
+    const existing = cart.find(i => i.name === item.name);
+    if (existing) {
+      existing.qty++;
+    } else {
+      cart.push({ ...item, qty: 1 });
+    }
+    updateCartDisplay();
+    updateCartBadge();
+  }
+
+  // Change quantity of an item in the cart (+1 or -1)
+  function changeQuantity(name, delta) {
+    const item = cart.find(i => i.name === name);
+    if (!item) return;
+    item.qty += delta;
+    if (item.qty < 1) {
+      cart = cart.filter(i => i.name !== name);
+    }
+    updateCartDisplay();
+    updateCartBadge();
+  }
+
+  // Show cart items and total
+  function updateCartDisplay() {
+    const container = document.getElementById('cartItemsContainer');
+    const totalElement = document.getElementById('cartTotal');
+    container.innerHTML = '';
+    let total = 0;
+
+    if (cart.length === 0) {
+      container.innerHTML = '<p>Your cart is empty.</p>';
+    } else {
+      cart.forEach(item => {
+        total += item.price * item.qty;
+        const div = document.createElement('div');
+        div.className = 'cart-item';
+        div.innerHTML = `
+          <span>${item.name} x ${item.qty} ($${item.price.toFixed(2)})</span>
+          <span>
+            <button onclick="changeQuantity('${item.name}', -1)">-</button>
+            <button onclick="changeQuantity('${item.name}', 1)">+</button>
+          </span>
+        `;
+        container.appendChild(div);
+      });
+    }
+    totalElement.textContent = total.toFixed(2);
+  }
+
+  // Show number of items on cart badge
+  function updateCartBadge() {
+    const badge = document.getElementById('cartBadge');
+    const totalItems = cart.reduce((sum, item) => sum + item.qty, 0);
+    badge.textContent = totalItems;
+    badge.style.display = totalItems > 0 ? 'inline-block' : 'none';
+  }
+
+  // Show login modal
+  function openLogin() {
+    closeAllModals();
+    document.getElementById('loginModal').style.display = 'flex';
+  }
+
+  // Show cart modal
+  function openCart() {
+    closeAllModals();
+    updateCartDisplay();
+    document.getElementById('cartModal').style.display = 'flex';
+  }
+
+  // Show history modal
+  function openHistory() {
+    closeAllModals();
+    renderHistory();
+    document.getElementById('historyModal').style.display = 'flex';
+  }
+
+  // Close all modals
+  function closeAllModals() {
+    document.querySelectorAll('.modal').forEach(modal => {
+      modal.style.display = 'none';
+    });
+    clearNotice('loginNotice');
+    clearNotice('cartNotice');
+  }
+
+  // Login function
+  function login() {
+    const name = document.getElementById('usernameInput').value.trim();
+    if (name === '') {
+      showNotice('loginNotice', 'Please enter your name');
+      return;
+    }
+    user = name;
+    updateAccountButton();
+    closeAllModals();
+  }
+
+  // Logout function
+  function logout() {
+    user = '';
+    updateAccountButton();
+  }
+
+  // Update account button text and action
+  function updateAccountButton() {
+    const btn = document.getElementById('accountBtn');
+    if (user) {
+      btn.textContent = `${user} | Logout`;
+      btn.onclick = logout;
+    } else {
+      btn.textContent = 'Account';
+      btn.onclick = openLogin;
+    }
+  }
+
+  // Pay function to complete the order
+  function pay() {
+    if (cart.length === 0) {
+      showNotice('cartNotice', 'Cart is empty');
+      return;
+    }
+    if (!user) {
+      openLogin();
+      return;
+    }
+
+    const total = cart.reduce((sum, item) => sum + item.price * item.qty, 0);
+
+    orders.push({
+      user: user,
+      items: cart.map(item => ({ ...item })),
+      total: total,
+      date: new Date().toLocaleString()
+    });
+
+    showNotice('cartNotice', `Payment successful! Total: $${total.toFixed(2)}`, 3000);
+    cart = [];
+    updateCartDisplay();
+    updateCartBadge();
+  }
+
+  // Show a temporary notice message
+  function showNotice(id, message, duration = 2000) {
+    const notice = document.getElementById(id);
+    notice.textContent = message;
+    notice.style.display = 'block';
+
+    if (notice.timeoutId) {
+      clearTimeout(notice.timeoutId);
+    }
+
+    notice.timeoutId = setTimeout(() => {
+      notice.style.display = 'none';
+    }, duration);
+  }
+
+  // Clear a notice message
+  function clearNotice(id) {
+    const notice = document.getElementById(id);
+    notice.style.display = 'none';
+    if (notice.timeoutId) {
+      clearTimeout(notice.timeoutId);
+    }
+  }
+
+  // Show order history for logged-in user
+  function renderHistory() {
+    const historyDiv = document.getElementById('historyList');
+    historyDiv.innerHTML = '';
+
+    if (!user) {
+      historyDiv.innerHTML = '<p>Please login to see order history.</p>';
+      return;
+    }
+
+    const userOrders = orders.filter(order => order.user === user);
+
+    if (userOrders.length === 0) {
+      historyDiv.innerHTML = '<p>No orders yet.</p>';
+      return;
+    }
+
+    userOrders.reverse().forEach(order => {
+      const p = document.createElement('p');
+      p.innerHTML = `<b>${order.date}</b><br>Total: $${order.total.toFixed(2)}`;
+      historyDiv.appendChild(p);
+      const hr = document.createElement('hr');
+      historyDiv.appendChild(hr);
+    });
+  }
+
+  // Close modals if user clicks outside modal box
+  document.querySelectorAll('.modal').forEach(modal => {
+    modal.addEventListener('click', (event) => {
+      if (event.target === modal) {
+        closeAllModals();
+      }
+    });
+  });
+
+  // Initialize page
+  updateCartDisplay();
+  updateCartBadge();
+  updateAccountButton();
+</script>
+</body>
+</html>
